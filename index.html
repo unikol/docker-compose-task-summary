@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Підсумок Docker Compose Task — React + Python Flask</title>
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --paper: #ffffff;
+      --text: #1f2937;
+      --muted: #5b6472;
+      --blue: #2563eb;
+      --blue-soft: #eef4ff;
+      --green: #047857;
+      --green-soft: #ecfdf5;
+      --yellow: #fff3cd;
+      --yellow-border: #f0c36d;
+      --orange: #f59e0b;
+      --red-soft: #fef2f2;
+      --red-border: #fecaca;
+      --code-bg: #111827;
+      --code-text: #f9fafb;
+      --line: #e5e7eb;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 28px;
+      background: var(--bg);
+      color: var(--text);
+      font-family: Arial, Helvetica, sans-serif;
+      line-height: 1.5;
+    }
+
+    .page {
+      max-width: 1150px;
+      margin: 0 auto;
+      background: var(--paper);
+      border-radius: 20px;
+      box-shadow: 0 12px 35px rgba(15, 23, 42, 0.12);
+      padding: 34px;
+    }
+
+    header {
+      padding-bottom: 20px;
+      border-bottom: 3px solid var(--line);
+      margin-bottom: 24px;
+    }
+
+    h1 {
+      margin: 0 0 10px;
+      font-size: 36px;
+      line-height: 1.15;
+      color: #111827;
+    }
+
+    .subtitle {
+      margin: 0;
+      color: var(--muted);
+      font-size: 19px;
+      font-weight: 700;
+    }
+
+    .meta-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      margin: 24px 0;
+    }
+
+    .meta-card {
+      background: var(--blue-soft);
+      border: 1px solid #c7d2fe;
+      border-radius: 14px;
+      padding: 14px 16px;
+      font-size: 17px;
+      font-weight: 800;
+      color: #1e3a8a;
+    }
+
+    .section {
+      margin: 24px 0;
+      padding: 20px;
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      background: #ffffff;
+    }
+
+    .section h2 {
+      margin: 0 0 12px;
+      font-size: 27px;
+      color: #111827;
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 38px;
+      height: 38px;
+      min-width: 38px;
+      border-radius: 50%;
+      background: var(--blue);
+      color: white;
+      font-weight: 900;
+      font-size: 19px;
+    }
+
+    .lead {
+      font-size: 19px;
+      font-weight: 700;
+      color: #374151;
+      margin: 8px 0 14px;
+    }
+
+    .note {
+      background: var(--yellow);
+      border: 2px solid var(--yellow-border);
+      border-left: 8px solid var(--orange);
+      border-radius: 14px;
+      padding: 15px 18px;
+      margin: 14px 0;
+      font-size: 19px;
+      font-weight: 700;
+    }
+
+    .tip {
+      background: var(--green-soft);
+      border: 1px solid #a7f3d0;
+      border-left: 8px solid var(--green);
+      border-radius: 14px;
+      padding: 14px 18px;
+      margin: 14px 0;
+      font-size: 18px;
+      font-weight: 700;
+      color: #064e3b;
+    }
+
+    .warning {
+      background: var(--red-soft);
+      border: 1px solid var(--red-border);
+      border-left: 8px solid #ef4444;
+      border-radius: 14px;
+      padding: 14px 18px;
+      margin: 14px 0;
+      font-size: 18px;
+      font-weight: 700;
+      color: #7f1d1d;
+    }
+
+    .code {
+      background: var(--code-bg);
+      color: var(--code-text);
+      border-radius: 15px;
+      padding: 17px 20px;
+      margin: 14px 0;
+      font-size: 17px;
+      font-weight: 700;
+      font-family: Consolas, Monaco, "Courier New", monospace;
+      white-space: pre-wrap;
+      overflow-x: auto;
+      line-height: 1.55;
+    }
+
+    .explain-list {
+      margin: 12px 0 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .explain-list li {
+      margin: 10px 0;
+      padding: 12px 14px;
+      background: #f9fafb;
+      border: 1px solid #e5e7eb;
+      border-radius: 12px;
+      font-size: 18px;
+    }
+
+    code {
+      background: #f3f4f6;
+      padding: 2px 7px;
+      border-radius: 7px;
+      font-weight: 900;
+      color: #111827;
+    }
+
+    .two-col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+
+    .mini-card {
+      background: #f9fafb;
+      border: 1px solid #e5e7eb;
+      border-radius: 14px;
+      padding: 15px 17px;
+    }
+
+    .mini-card h3 {
+      margin: 0 0 8px;
+      font-size: 21px;
+      color: #111827;
+    }
+
+    .mini-card p {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 650;
+    }
+
+    .final-box {
+      margin-top: 28px;
+      padding: 22px;
+      background: #111827;
+      color: white;
+      border-radius: 18px;
+    }
+
+    .final-box h2 {
+      margin: 0 0 12px;
+      font-size: 27px;
+    }
+
+    .final-box p {
+      font-size: 19px;
+      font-weight: 700;
+      margin: 10px 0;
+    }
+
+    @media print {
+      body {
+        padding: 0;
+        background: white;
+      }
+      .page {
+        box-shadow: none;
+        border-radius: 0;
+      }
+      .section {
+        break-inside: avoid;
+      }
+    }
+
+    @media (max-width: 850px) {
+      body {
+        padding: 12px;
+      }
+      .page {
+        padding: 20px;
+      }
+      h1 {
+        font-size: 28px;
+      }
+      .meta-grid,
+      .two-col {
+        grid-template-columns: 1fr;
+      }
+      .note {
+        font-size: 17px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <header>
+      <h1>Підсумок виконання Docker Compose Task</h1>
+      <p class="subtitle">React frontend + Python Flask REST API backend через Docker Compose</p>
+    </header>
+
+    <div class="meta-grid">
+      <div class="meta-card">Frontend: React на порті 3000</div>
+      <div class="meta-card">Backend: Flask API на порті 5000</div>
+      <div class="meta-card">Orchestration: Docker Compose</div>
+    </div>
+
+    <section class="section">
+      <h2><span class="num">1</span>Мета завдання</h2>
+      <p class="lead">
+        Основна задача полягала в тому, щоб контейнеризувати frontend і backend application та запустити їх разом через Docker Compose.
+      </p>
+      <div class="note">
+        Було використано два GitHub repositories: <code>react-app-unikol</code> для frontend і <code>python-app-unikol</code> для Python Flask backend. У результаті frontend відкривається в браузері на <code>localhost:3000</code>, а backend API доступний на <code>localhost:5000/api/products</code>.
+      </div>
+    </section>
+
+    <section class="section">
+      <h2><span class="num">2</span>Аналіз README та структури проєктів</h2>
+      <p class="lead">
+        Перед створенням Docker configuration було проаналізовано README-файли обох repositories.
+      </p>
+      <ul class="explain-list">
+        <li><strong>Frontend README:</strong> показав, що React app запускається через <code>npm install</code> і <code>npm start</code>, працює на порті <code>3000</code>, а backend URL задається через змінну <code>REACT_APP_BASE_URL</code>.</li>
+        <li><strong>Backend README:</strong> показав, що Python app — це Flask REST API, яке запускається командою <code>python app.py --host [HOST] --port [PORT]</code>, за замовчуванням використовує порт <code>5000</code> і має endpoint <code>/api/products</code>.</li>
+        <li><strong>Database:</strong> з README та <code>db.py</code> було визначено, що default data можна створити командою <code>python db.py --add_default_data</code>.</li>
+      </ul>
+      <div class="tip">
+        Важливий висновок: Dockerfile і compose.yaml не варто писати “наосліп”. Спочатку треба зрозуміти, як application запускається без Docker: які команди, порти, змінні середовища і залежності використовуються.
+      </div>
+    </section>
+
+    <section class="section">
+      <h2><span class="num">3</span>Frontend Dockerfile</h2>
+      <p class="lead">
+        Для React frontend було створено Dockerfile на базі Node.js image.
+      </p>
+      <div class="code">FROM node:20-alpine
+
+WORKDIR /app
+
+COPY package*.json ./
+
+RUN npm ci
+
+COPY . .
+
+EXPOSE 3000
+
+ENV HOST=0.0.0.0
+ENV PORT=3000
+
+CMD ["npm", "start"]</div>
+
+      <ul class="explain-list">
+        <li><code>FROM node:20-alpine</code> — використовується легкий Node.js image для запуску React application.</li>
+        <li><code>WORKDIR /app</code> — задається робоча директорія всередині контейнера.</li>
+        <li><code>COPY package*.json ./</code> — спочатку копіюються package-файли, щоб Docker міг кешувати встановлення залежностей.</li>
+        <li><code>RUN npm ci</code> — встановлюються залежності з <code>package-lock.json</code>, що дає стабільну і повторювану збірку.</li>
+        <li><code>COPY . .</code> — копіюється код frontend application.</li>
+        <li><code>EXPOSE 3000</code> — документується порт, на якому працює React dev server.</li>
+        <li><code>ENV HOST=0.0.0.0</code> — дозволяє React dev server бути доступним ззовні контейнера.</li>
+        <li><code>CMD ["npm", "start"]</code> — команда запуску frontend application.</li>
+      </ul>
+    </section>
+
+    <section class="section">
+      <h2><span class="num">4</span>Frontend environment configuration</h2>
+      <p class="lead">
+        Для підключення frontend до backend було оновлено <code>.env.example</code>.
+      </p>
+      <div class="code">REACT_APP_BASE_URL=http://localhost:5000/api</div>
+      <div class="note">
+        Спочатку frontend не показував дані, бо звертався до <code>/products</code>, а backend мав endpoint <code>/api/products</code>. Після встановлення <code>REACT_APP_BASE_URL=http://localhost:5000/api</code> React app почав правильно звертатися до backend API.
+      </div>
+    </section>
+
+    <section class="section">
+      <h2><span class="num">5</span>Backend Dockerfile</h2>
+      <p class="lead">
+        Для Python Flask backend було створено Dockerfile на базі Python 3.10.
+      </p>
+      <div class="code">FROM python:3.10-slim
+
+WORKDIR /app
+
+COPY requirements.txt .
+
+RUN pip install --no-cache-dir -r requirements.txt
+
+COPY . .
+
+RUN python db.py --add_default_data
+
+EXPOSE 5000
+
+CMD ["python", "app.py", "--host", "0.0.0.0", "--port", "5000"]</div>
+
+      <ul class="explain-list">
+        <li><code>FROM python:3.10-slim</code> — фіксує стабільну версію Python runtime. Це важливо, бо локальний Python 3.14 мав несумісність зі старим Flask.</li>
+        <li><code>WORKDIR /app</code> — задає робочу директорію в контейнері.</li>
+        <li><code>COPY requirements.txt .</code> — копіює список Python dependencies.</li>
+        <li><code>RUN pip install --no-cache-dir -r requirements.txt</code> — встановлює Flask, Flask-RESTful, Flask-Cors, Peewee та інші залежності.</li>
+        <li><code>COPY . .</code> — копіює application code у контейнер.</li>
+        <li><code>RUN python db.py --add_default_data</code> — створює SQLite database з default products під час build.</li>
+        <li><code>EXPOSE 5000</code> — документує порт Flask API.</li>
+        <li><code>CMD ... --host 0.0.0.0 --port 5000</code> — запускає Flask app так, щоб він був доступний ззовні контейнера.</li>
+      </ul>
+    </section>
+
+    <section class="section">
+      <h2><span class="num">6</span>.dockerignore файли</h2>
+      <p class="lead">
+        Для frontend і backend було додано <code>.dockerignore</code>, щоб не копіювати зайві файли в Docker image.
+      </p>
+      <div class="two-col">
+        <div class="mini-card">
+          <h3>Frontend</h3>
+          <p>Ігноруються <code>node_modules</code>, <code>build</code>, Git metadata, debug logs та інші непотрібні файли.</p>
+        </div>
+        <div class="mini-card">
+          <h3>Backend</h3>
+          <p>Ігноруються <code>.venv</code>, <code>__pycache__</code>, <code>*.pyc</code>, <code>products.db</code>, <code>*.db</code> та Git metadata.</p>
+        </div>
+      </div>
+      <div class="tip">
+        Це зменшує build context, робить image чистішим і запобігає копіюванню локальних development-файлів у контейнер.
+      </div>
+    </section>
+
+    <section class="section">
+      <h2><span class="num">7</span>Docker Compose YAML</h2>
+      <p class="lead">
+        Було створено <code>compose.yaml</code>, який описує запуск двох сервісів як одного application stack.
+      </p>
+      <div class="code">services:
+  backend:
+    build: ../python-app-unikol
+    container_name: python-backend
+    ports:
+      - "5000:5000"
+
+  frontend:
+    build: .
+    container_name: react-frontend
+    ports:
+      - "3000:3000"
+    env_file:
+      - ./.env
+    depends_on:
+      - backend
+    stdin_open: true
+    tty: true</div>
+
+      <ul class="explain-list">
+        <li><code>services</code> — основний блок, де описуються containers/services application.</li>
+        <li><code>backend</code> — Python Flask REST API service, який будується з папки <code>../python-app-unikol</code>.</li>
+        <li><code>frontend</code> — React service, який будується з поточної frontend папки.</li>
+        <li><code>ports</code> — проброс портів: <code>5000:5000</code> для backend і <code>3000:3000</code> для frontend.</li>
+        <li><code>env_file</code> — передає frontend контейнеру змінні з локального <code>.env</code>.</li>
+        <li><code>depends_on</code> — вказує, що frontend має запускатися після backend service.</li>
+        <li><code>stdin_open</code> і <code>tty</code> — допомагають React dev server стабільно працювати в контейнері.</li>
+      </ul>
+
+      <div class="warning">
+        Compose file був збережений у frontend repository, тому build path для backend використовує <code>../python-app-unikol</code>. Локально root-level compose також працював, але для GitHub submission файл потрібно було розмістити всередині одного з repositories.
+      </div>
+    </section>
+
+    <section class="section">
+      <h2><span class="num">8</span>Перевірка роботи</h2>
+      <p class="lead">
+        Після створення Dockerfile і compose.yaml stack було запущено через Docker Compose.
+      </p>
+      <div class="code">docker compose down
+docker compose up --build -d
+docker compose ps</div>
+
+      <div class="two-col">
+        <div class="mini-card">
+          <h3>Backend перевірка</h3>
+          <p><code>http://localhost:5000/api/products</code> повертає JSON зі списком продуктів.</p>
+        </div>
+        <div class="mini-card">
+          <h3>Frontend перевірка</h3>
+          <p><code>http://localhost:3000</code> відкриває Market admin panel з таблицею продуктів.</p>
+        </div>
+      </div>
+
+      <div class="note">
+        Додатково було перевірено CRUD operations: frontend може додавати продукт, після чого він зʼявляється і в таблиці React application, і в JSON response backend API.
+      </div>
+    </section>
+
+    <section class="section">
+      <h2><span class="num">9</span>Що було запушено в GitHub</h2>
+      <ul class="explain-list">
+        <li><strong>Frontend repository:</strong> <code>Dockerfile</code>, <code>.dockerignore</code>, оновлений <code>.env.example</code>, <code>compose.yaml</code>.</li>
+        <li><strong>Backend repository:</strong> <code>Dockerfile</code>, <code>.dockerignore</code>.</li>
+        <li><strong>Локальний <code>.env</code>:</strong> використовувався для запуску, але як правило не комітиться, бо <code>.env</code> часто містить environment-specific values або secrets.</li>
+      </ul>
+    </section>
+
+    <section class="section">
+      <h2><span class="num">10</span>Що я навчився</h2>
+      <ul class="explain-list">
+        <li>Аналізувати README перед контейнеризацією application.</li>
+        <li>Визначати потрібні runtime versions, commands, ports і environment variables.</li>
+        <li>Писати Dockerfile для Node.js/React application.</li>
+        <li>Писати Dockerfile для Python Flask REST API.</li>
+        <li>Використовувати <code>.dockerignore</code> для чистого build context.</li>
+        <li>Створювати <code>compose.yaml</code> для запуску кількох сервісів разом.</li>
+        <li>Розуміти різницю між <code>localhost</code> у браузері та service names усередині Docker network.</li>
+        <li>Перевіряти роботу containers через <code>docker compose ps</code>, browser UI, API endpoint і logs.</li>
+      </ul>
+    </section>
+
+    <div class="final-box">
+      <h2>Фінальний висновок</h2>
+      <p>
+        У межах цієї таски було успішно контейнеризовано full stack application: React frontend і Python Flask backend. 
+        Frontend працює на порті 3000, backend REST API працює на порті 5000, а обидва сервіси запускаються разом через Docker Compose.
+      </p>
+      <p>
+        Основний практичний результат: застосунок запускається командою <code>docker compose up --build -d</code>, frontend отримує дані з backend endpoint <code>/api/products</code>, а CRUD operations працюють у браузері.
+      </p>
+    </div>
+  </main>
+</body>
+</html>
